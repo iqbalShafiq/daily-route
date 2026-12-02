@@ -17,7 +17,7 @@ export function ServiceChip({ leg }: { leg: ItineraryLeg }) {
 
   if (leg.outsideService) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-[4px] bg-danger-soft px-2 py-px text-[12px] leading-[1.35] font-medium text-danger">
+      <span className="m3-bs m3-num inline-flex items-center gap-1 rounded-full bg-m3-error-container px-2 py-0.5 font-medium text-m3-on-error-container">
         <Clock3 aria-hidden className="size-3" />
         Tidak beroperasi
       </span>
@@ -27,7 +27,7 @@ export function ServiceChip({ leg }: { leg: ItineraryLeg }) {
   const min = leg.headwayMinMinutes ?? null;
   const max = leg.headwayMaxMinutes ?? null;
   if (min === null || max === null) {
-    return <span className="text-[12px] text-ink-3">Jadwal belum diketahui</span>;
+    return <span className="m3-bs text-m3-on-surface-variant">Jadwal belum diketahui</span>;
   }
 
   const median = leg.waitMinutes > 0 ? leg.waitMinutes * 2 : (min + max) / 2;
@@ -47,12 +47,12 @@ export function ServiceChip({ leg }: { leg: ItineraryLeg }) {
       : `${Math.round(min)}-${Math.round(max)} min`;
   const tone =
     band === "very-frequent" || band === "frequent"
-      ? "bg-surface-3 text-ink"
+      ? "bg-m3-ok-container text-m3-on-ok-container"
       : band === "regular"
-        ? "bg-info-soft text-info"
+        ? "bg-m3-secondary-container text-m3-on-secondary-container"
         : band === "infrequent"
-          ? "bg-warn-soft text-warn"
-          : "bg-danger-soft text-danger";
+          ? "bg-m3-tertiary-container text-m3-on-tertiary-container"
+          : "bg-m3-error-container text-m3-on-error-container";
   const description =
     band === "rare"
       ? "Layanan jarang"
@@ -84,7 +84,7 @@ export function ServiceChip({ leg }: { leg: ItineraryLeg }) {
         tabIndex={0}
         aria-label={`${description}, every ${range}. ${leg.serviceDetail ?? ""}`}
         className={cn(
-          "inline-flex cursor-help items-center gap-1 rounded-[4px] px-2 py-px font-mono text-[12px] leading-[1.2] font-medium tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ink",
+          "m3-bs m3-num inline-flex cursor-help items-center gap-1 rounded-full px-2 py-0.5 font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-m3-primary",
           tone,
         )}
       >

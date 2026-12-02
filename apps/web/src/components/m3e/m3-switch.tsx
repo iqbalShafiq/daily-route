@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+
 import { cn } from "../../lib/cn.js";
 
 /**
@@ -34,7 +36,9 @@ export function M3Switch({
       className={cn("m3-switch", checked && "is-checked", className)}
       onClick={() => onCheckedChange(!checked)}
     >
-      <span className="m3-switch__thumb" aria-hidden="true" />
+      <span className="m3-switch__thumb" aria-hidden="true">
+        <Check className="size-3.5" strokeWidth={3} />
+      </span>
     </button>
   );
 }

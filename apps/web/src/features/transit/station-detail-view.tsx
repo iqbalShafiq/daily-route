@@ -105,7 +105,7 @@ export function StationDetailView({
   const rows = board?.lines ?? [];
 
   return (
-    <section aria-label={`Detail ${noun.toLowerCase()} ${data?.name ?? ""}`} className="m3-detail-panel">
+    <section aria-label={`Detail ${noun.toLowerCase()} ${data?.name ?? ""}`} className="m3-detail-panel m3-stage-enter">
       <div className="m3-detail-scroll">
         <div className="m3-detail-inner">
           <div className="flex items-center justify-between gap-2">

@@ -106,7 +106,7 @@ export function ArrivedView({
   return (
     <section
       aria-label="Sampai tujuan"
-      className="fixed inset-0 z-50 overflow-y-auto bg-m3-surface text-m3-on-surface lg:inset-y-0 m3-stage-panel lg:right-auto lg:w-[420px] lg:border-r lg:border-m3-outline-variant"
+      className="m3-stage-enter m3-stage-panel fixed inset-0 z-50 overflow-y-auto bg-m3-surface text-m3-on-surface lg:inset-y-0 lg:right-auto lg:w-[420px] lg:border-r lg:border-m3-outline-variant"
     >
       <div className="relative grid justify-items-center gap-3 overflow-hidden px-5 pb-6 pt-[calc(env(safe-area-inset-top)+40px)] text-center">
         {CONFETTI.map((piece) => (
@@ -120,6 +120,7 @@ export function ArrivedView({
               shape={piece.shape}
               size={piece.size}
               className={`${piece.tone} m3-pop`}
+              style={{ animationDelay: piece.delay }}
             />
           </span>
         ))}
@@ -133,10 +134,10 @@ export function ArrivedView({
           <M3Shape
             shape="cookie12"
             size={96}
-            className="absolute bg-m3-primary text-m3-on-primary"
+            className="m3-spin-slow absolute bg-m3-primary text-m3-on-primary"
           />
           <span className="relative grid size-16 place-items-center rounded-full bg-m3-surface">
-            <Check aria-hidden className="size-8 text-m3-primary" />
+            <Check aria-hidden className="m3-check-draw size-8 text-m3-primary" />
           </span>
         </div>
 

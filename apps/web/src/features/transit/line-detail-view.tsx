@@ -133,7 +133,7 @@ export function LineDetailView({
 
   if (error) {
     return (
-      <section aria-label="Detail jalur" className="m3-detail-panel">
+      <section aria-label="Detail jalur" className="m3-detail-panel m3-stage-enter">
         <div className="m3-detail-scroll">
           <div className="m3-detail-inner">
             <M3IconButton label="Kembali" onClick={onBack}>
@@ -162,7 +162,7 @@ export function LineDetailView({
 
   if (loading || !line || !current) {
     return (
-      <section aria-label="Detail jalur" className="m3-detail-panel">
+      <section aria-label="Detail jalur" className="m3-detail-panel m3-stage-enter">
         <div className="m3-detail-scroll">
           <div className="m3-detail-inner">
             <M3IconButton label="Kembali" onClick={onBack}>
@@ -179,7 +179,7 @@ export function LineDetailView({
   }
 
   return (
-    <section aria-label={`Detail jalur ${line.code}`} className="m3-detail-panel">
+    <section aria-label={`Detail jalur ${line.code}`} className="m3-detail-panel m3-stage-enter">
       <div className="m3-detail-scroll">
         <header className="m3-line-hero" style={heroStyle}>
           <M3Shape

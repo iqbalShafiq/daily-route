@@ -185,7 +185,7 @@ export function RoutinesView({ memory, onPlan, onBack }: RoutinesViewProps) {
   };
 
   return (
-    <div className="m3-saya-view">
+    <div className="m3-saya-view m3-stage-enter">
       <header className="m3-saya-view__head">
         <M3IconButton
           label={draft ? "Batal dari formulir rutinitas" : "Kembali ke Saya"}

@@ -111,7 +111,7 @@ export function RouteChoicesView({
     <section
       aria-label="Pilihan rute"
       className={cn(
-        "fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-40 max-h-[76dvh] overflow-y-auto",
+        "m3-stage-enter fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-40 max-h-[76dvh] overflow-y-auto scroll-pb-6",
         "m3-choices-panel",
         "lg:inset-y-4 m3-stage-panel lg:right-auto lg:bottom-4 lg:max-h-none lg:w-[420px]",
       )}

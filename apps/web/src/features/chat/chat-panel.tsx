@@ -298,7 +298,7 @@ export function ChatPanel({
                   data-message-role={message.role}
                   className={cn(
                     "flex flex-col gap-1",
-                    user ? "items-end" : "items-start",
+                    user ? "items-end" : "items-start m3-rise",
                   )}
                 >
                   <p className="m3-bs px-1 text-m3-on-surface-variant">

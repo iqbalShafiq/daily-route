@@ -83,7 +83,7 @@ export function AuthSheet({
   };
 
   return (
-    <div className="m3-auth">
+    <div className="m3-auth m3-stage-enter">
       <div className="m3-auth__banner" aria-hidden>
         <M3Shape
           shape="cookie12"

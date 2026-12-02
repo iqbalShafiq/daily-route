@@ -303,6 +303,7 @@ export function SayaView({
               <M3Button
                 variant="outlined"
                 size="xs"
+                className="justify-self-start"
                 icon={user ? undefined : <LogIn aria-hidden className="size-4" />}
                 onClick={() => {
                   if (user) {
@@ -365,7 +366,7 @@ export function SayaView({
                 </M3Button>
               </div>
             ) : (
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="m3-recap-cell">
                   <p className="m3-bs">Jalan kaki</p>
                   <p className="m3-ll tabular-nums">{recap.walkKm.toLocaleString("id-ID")} km</p>
@@ -378,7 +379,7 @@ export function SayaView({
                       : formatDuration(recap.averageDurationMinutes)}
                   </p>
                 </div>
-                <div className="m3-recap-cell">
+                <div className="m3-recap-cell col-span-2">
                   <p className="m3-bs">Paling sering</p>
                   <p className="m3-ll truncate" title={recap.topDestination?.name ?? undefined}>
                     {recap.topDestination?.name ?? "-"}

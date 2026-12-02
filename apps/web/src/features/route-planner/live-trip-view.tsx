@@ -63,6 +63,7 @@ export function LiveTripView({
   const [message, setMessage] = useState<string | null>(null);
   const pwa = usePwa();
   const notified = useRef<string | null>(null);
+  const stripRef = useRef<HTMLOListElement | null>(null);
 
   const progress = stopsRemainingBeforeAlight(stops, index);
   const current = stops[Math.min(index, Math.max(0, stops.length - 1))];
@@ -125,6 +126,28 @@ export function LiveTripView({
     }
   }, [wake, progress.shouldWakeNow, progress.nextIsTransfer, wakeStop, index, pwa]);
 
+  /*
+   * The strip is longer than the screen on a corridor with many stops. The
+   * step the rider is standing at is kept in the middle of it, so stepping
+   * forward is visible without a second gesture. A reduced-motion reader
+   * gets the same scroll without the glide.
+   */
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const active = strip.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!active) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    active.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [index]);
+
   const toggleWake = async (checked: boolean): Promise<void> => {
     if (!checked) {
       setWake(false);
@@ -179,8 +202,9 @@ export function LiveTripView({
       aria-label="Perjalanan live"
       className={cn(
         "fixed inset-0 z-50 overflow-y-auto bg-m3-surface text-m3-on-surface",
-        "pt-[env(safe-area-inset-top)] pb-[calc(104px+env(safe-area-inset-bottom))]",
-        "lg:inset-y-0 m3-stage-panel lg:right-auto lg:w-[420px] lg:border-r lg:border-m3-outline-variant",
+        "m3-stage-enter m3-stage-panel",
+        "pt-[env(safe-area-inset-top)] pb-[calc(128px+env(safe-area-inset-bottom))]",
+        "lg:inset-y-0 lg:right-auto lg:w-[420px] lg:border-r lg:border-m3-outline-variant",
       )}
     >
       <div className="flex items-center gap-2 px-3 py-3">
@@ -198,21 +222,32 @@ export function LiveTripView({
           size={300}
           className="m3-live-hero__shape m3-spin-slow"
         />
-        <M3CircularWavyProgress
-          value={progress.progress}
-          size={132}
-          strokeWidth={7}
-          label={`Sisa ${progress.remainingStops} ${noun} menuju ${progress.alightStopName}`}
-          className="m3-live-ring"
+        <span
+          className={cn(
+            "relative grid place-items-center rounded-full",
+            progress.shouldWakeNow && "m3-wake-pulse",
+          )}
         >
-          <span className="grid justify-items-center gap-0">
-            <span className="m3-lm">TURUN</span>
-            <span className="m3-ds m3-em m3-num tabular-nums">
-              {progress.remainingStops}
+          <M3CircularWavyProgress
+            value={progress.progress}
+            size={132}
+            strokeWidth={7}
+            animateWave
+            label={`Sisa ${progress.remainingStops} ${noun} menuju ${progress.alightStopName}`}
+            className="m3-live-ring"
+          >
+            <span className="grid justify-items-center gap-0">
+              <span className="m3-lm">TURUN</span>
+              <span
+                key={progress.remainingStops}
+                className="m3-ds m3-em m3-num m3-count-pop tabular-nums"
+              >
+                {progress.remainingStops}
+              </span>
+              <span className="m3-bs">{noun} lagi</span>
             </span>
-            <span className="m3-bs">{noun} lagi</span>
-          </span>
-        </M3CircularWavyProgress>
+          </M3CircularWavyProgress>
+        </span>
         <div className="grid gap-1">
           <p className="m3-tm">{progress.alightStopName || destinationName}</p>
           <p className="m3-bs opacity-80">
@@ -231,47 +266,71 @@ export function LiveTripView({
           </p>
         </div>
         <ol
+          ref={stripRef}
           aria-label="Perhentian perjalanan"
-          className="-mx-1 mt-2 flex gap-1 overflow-x-auto px-1 pb-2"
+          className="-mx-1 mt-2 flex overflow-x-auto px-1 pb-2"
         >
           {stops.map((stop, stopIndex) => {
             const passed = stopIndex < index;
             const now = stopIndex === index;
             const transfer = stop.isTransfer;
             return (
-              <li key={`${stop.stationId}-${stopIndex}`} className="flex min-w-16 flex-col items-center gap-1">
-                <span
-                  aria-current={now ? "step" : undefined}
-                  className={cn(
-                    "relative grid size-6 place-items-center rounded-full border-2",
-                    passed
-                      ? "border-m3-primary bg-m3-primary text-m3-on-primary"
-                      : now
-                        ? "border-m3-primary bg-m3-surface"
-                        : "border-m3-outline-variant bg-m3-surface",
-                  )}
-                >
-                  {passed ? (
-                    <Check aria-hidden className="size-3.5" />
-                  ) : (
+              <li
+                key={`${stop.stationId}-${stopIndex}`}
+                className="flex min-w-[84px] max-w-[96px] shrink-0 flex-col items-center gap-1"
+              >
+                <span className="relative flex w-full items-center justify-center">
+                  {stopIndex > 0 ? (
                     <span
                       aria-hidden
                       className={cn(
-                        "size-2 rounded-full",
-                        now ? "bg-m3-primary" : "bg-m3-outline-variant",
+                        "absolute left-0 top-1/2 h-1 w-1/2 -translate-y-1/2 rounded-full",
+                        stopIndex <= index ? "bg-m3-primary" : "bg-m3-outline-variant",
                       )}
                     />
-                  )}
-                  {now ? (
+                  ) : null}
+                  {stopIndex < stops.length - 1 ? (
                     <span
                       aria-hidden
-                      className="m3-pulse-ring absolute inset-0 rounded-full border-2 border-m3-primary"
+                      className={cn(
+                        "absolute right-0 top-1/2 h-1 w-1/2 -translate-y-1/2 rounded-full",
+                        passed ? "bg-m3-primary" : "bg-m3-outline-variant",
+                      )}
                     />
                   ) : null}
+                  <span
+                    aria-current={now ? "step" : undefined}
+                    className={cn(
+                      "relative grid size-6 place-items-center rounded-full border-2",
+                      passed
+                        ? "border-m3-primary bg-m3-primary text-m3-on-primary"
+                        : now
+                          ? "border-m3-primary bg-m3-surface"
+                          : "border-m3-outline-variant bg-m3-surface",
+                    )}
+                  >
+                    {passed ? (
+                      <Check aria-hidden className="size-3.5" />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "size-2 rounded-full",
+                          now ? "bg-m3-primary" : "bg-m3-outline-variant",
+                        )}
+                      />
+                    )}
+                    {now ? (
+                      <span
+                        aria-hidden
+                        className="m3-pulse-ring absolute inset-0 rounded-full border-2 border-m3-primary"
+                      />
+                    ) : null}
+                  </span>
                 </span>
                 <span
                   className={cn(
-                    "m3-bs w-16 truncate text-center",
+                    "m3-bs line-clamp-2 w-full px-1 text-center leading-[1.3]",
                     now
                       ? "font-semibold text-m3-on-surface"
                       : "text-m3-on-surface-variant",

@@ -87,7 +87,7 @@ export function SearchScreen({
     <section
       aria-label="Cari tujuan"
       className={cn(
-        "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-m3-surface",
+        "m3-stage-enter fixed inset-0 z-50 flex flex-col overflow-y-auto scroll-pb-6 bg-m3-surface",
         "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
         "lg:inset-y-0 m3-stage-panel lg:right-auto lg:w-[420px] lg:border-r lg:border-m3-outline-variant",
       )}

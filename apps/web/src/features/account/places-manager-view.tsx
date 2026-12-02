@@ -182,7 +182,7 @@ export function PlacesManagerView({
     : places;
 
   return (
-    <div className="m3-saya-view">
+    <div className="m3-saya-view m3-stage-enter">
       <header className="m3-saya-view__head">
         <M3IconButton label="Kembali ke Saya" onClick={onBack}>
           <ArrowLeft aria-hidden />

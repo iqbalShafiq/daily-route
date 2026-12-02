@@ -59,37 +59,33 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <label
-        htmlFor={inputId}
-        className="text-[12px] font-semibold leading-[1.35] text-ink-3"
-      >
+      <label htmlFor={inputId} className="m3-lm text-m3-on-surface-variant">
         {label}
       </label>
       <div
         className={cn(
-          "flex h-11 items-center gap-2 rounded-[4px] border bg-surface px-3",
-          "transition-colors duration-150",
+          "m3-text-field flex min-h-[52px] items-center gap-2 rounded-m3-lg border px-4",
+          "bg-m3-surface-low focus-within:rounded-m3-lgi",
           invalid
-            ? "border-danger focus-within:border-danger"
-            : "border-line-strong focus-within:border-ink",
-          "focus-within:ring-2 focus-within:ring-ink/15",
+            ? "border-m3-error bg-m3-error-container/30 focus-within:border-m3-error"
+            : "border-m3-outline-variant focus-within:border-m3-primary focus-within:bg-m3-surface-lowest",
           className,
         )}
       >
-        {icon ? <span className="shrink-0 text-ink-3">{icon}</span> : null}
+        {icon ? <span className="shrink-0 text-m3-on-surface-variant">{icon}</span> : null}
         <input
           ref={ref}
           id={inputId}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           placeholder={placeholder}
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
+          className="m3-bl min-w-0 flex-1 bg-transparent text-m3-on-surface outline-none placeholder:text-m3-on-surface-variant/75"
           {...props}
         />
         {trailing ? <span className="shrink-0">{trailing}</span> : null}
       </div>
       {hint ? (
-        <p id={describedBy} className="text-[12px] leading-[1.5] text-ink-3">
+        <p id={describedBy} className="m3-bs text-m3-on-surface-variant">
           {hint}
         </p>
       ) : null}
