@@ -185,7 +185,13 @@ function FeaturedCard({
           )}
           role="status"
         >
-          <span aria-hidden className="size-2 rounded-full bg-current" />
+          <span
+            aria-hidden
+            className={cn(
+              "size-2 rounded-full bg-current",
+              status.tone !== "neutral" && "m3-status-dot-breathe",
+            )}
+          />
           {status.label}
         </span>
       </div>
@@ -269,7 +275,11 @@ export function MapHomeOverlay({
           label={theme === "dark" ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
           onClick={onToggleTheme}
         >
-          {theme === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}
+          {theme === "dark" ? (
+            <Sun key={theme} aria-hidden className="m3-theme-spin" />
+          ) : (
+            <Moon key={theme} aria-hidden className="m3-theme-spin" />
+          )}
         </M3IconButton>
       </div>
 
@@ -311,7 +321,7 @@ export function MapHomeOverlay({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="flex h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full bg-m3-surface-low px-4 text-left shadow-[0_2px_6px_2px_rgb(0_0_0_/_0.1),0_1px_2px_rgb(0_0_0_/_0.18)] transition-colors hover:bg-m3-surface-mid"
+            className="flex h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full bg-m3-surface-low px-4 text-left shadow-[0_2px_6px_2px_rgb(0_0_0_/_0.1),0_1px_2px_rgb(0_0_0_/_0.18)] transition-[background-color,transform] hover:bg-m3-surface-mid motion-safe:active:scale-[0.985]"
           >
             <Search aria-hidden className="size-5 shrink-0 text-m3-on-surface-variant" />
             <span className="m3-bl truncate text-m3-on-surface-variant">
@@ -322,7 +332,7 @@ export function MapHomeOverlay({
             type="button"
             onClick={onOpenProfile}
             aria-label="Buka Saya"
-            className="grid size-14 shrink-0 cursor-pointer place-items-center"
+            className="grid size-14 shrink-0 cursor-pointer place-items-center rounded-full transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95"
           >
             <M3Shape
               shape="cookie9"

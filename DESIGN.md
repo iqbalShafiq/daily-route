@@ -435,12 +435,14 @@ button always carries a tooltip.
 
 The label sits above the field in the interface face, sentence case, the
 clear button on the right. Every field has a placeholder: the label names
-the field, and the placeholder says what to type. The field is 44 px tall
-and the radius is 4 px.
-The focus state is an ink border and a 15 % ink ring. In the search board the
-two fields are rows with no box: a vertical ink line joins a hollow **From**
-dot to a filled **To** dot. An error state replaces the border with `danger`
-and is announced through `aria-invalid`.
+the field, and the placeholder says what to type. The stand-alone field is
+the M3 Expressive text field: a 52 px minimum height, a 16 px corner that
+relaxes to 20 px on focus, `surface-low` at rest and `surface-lowest` while
+active, with the primary colour on the border. An error state turns the
+border to `error` and washes the field with `error-container` at 30 %, and
+is announced through `aria-invalid`. In the search board the two fields are
+rows with no box: a vertical ink line joins a hollow **From** dot to a
+filled **To** dot.
 
 ### Card
 
@@ -460,10 +462,13 @@ surface is ink on paper, not another coloured pill.
 ### Confirmation dialog
 
 Base UI's dialog, wrapped. It is the one place a destructive or leaving
-action is confirmed. The popup is paper, with the same 4 px radius as a
-panel, and the map behind it is dimmed, never blurred. Cancel is a close button,
-so a touch screen reader can leave. A danger confirmation uses the danger
-button; every other confirmation uses the primary button.
+action is confirmed. The popup is the M3 Expressive dialog: a 28 px high
+surface, 24 px of padding, the expressive title role, a body in
+`on-surface-variant`, and the popover shadow. It enters on the expressive
+spring from 12 px below at 0.96 scale. Cancel is a text action, so a touch
+screen reader can leave; the confirming action is a filled pill. A danger
+confirmation uses the error role for the filled action and keeps the same
+shape as every other confirmation.
 
 ### Tooltip
 
@@ -475,7 +480,13 @@ window and the corridor patterns.
 
 ### Status and motion
 
-A status is a static mark or an icon, never a pulsing dot. The loading slit
+A status is a static mark or an icon. The one breathing mark is
+`.m3-status-dot-breathe`, an opt-in live-connection dot: it says the monitor
+or the position watcher is running, never that a notice is new. The featured
+journey on the map home wears it while its status is known, clear or
+disrupted, because that line is a live read of the monitor; a neutral
+"Rencanakan perjalanan" card keeps a still dot. It also comes to rest under
+`prefers-reduced-motion`. The loading slit
 travels inside the headsign, from the left edge to the right, and never
 overflows it. A selected alternative is a paper row with a 2 px ink rail on
 its left, not a badge. The one rotated mark is the **Closed** stamp of a
@@ -728,14 +739,34 @@ there too.
 
 Motion is used to explain a change, never to decorate.
 
+The M3 Expressive components run on two spring families in `styles.css`:
+`--sp-fast` and `--sp-def` move position, size and shape, while `--fx-fast`
+and `--fx-def` change colour and opacity without overshoot. A button, chip,
+icon button, navigation pill and switch use the fast spring; a stage entry
+and a count change use the default spring. A press adds an 8 % (hover) or
+12 % (active) state layer, lifts the `GRAD` axis from 0 to 65 or 90 so the
+stem thickens without changing any advance width, and scales the shape back
+on the same spring. The selected segment, chip and navigation destination
+carry `GRAD 55` and `wdth 102`, transitioned on the fast spring. These are
+component-level rules; the ticket-result choreography below is unchanged.
+The optional stage classes (`.m3-stage-enter`, `.m3-count-pop`,
+`.m3-check-draw`, `.m3-wake-pulse`, `.m3-theme-spin`,
+`.m3-status-dot-breathe`) are opt-in, and each one has a reduced-motion
+counterpart: a drawn check finishes, the wake ring rests as a still ring,
+and no spatial transform survives.
+
 - Transitions are 150 ms and run on `background-color`, `border-color`,
   `color`, `transform`, `box-shadow`, `grid-template-rows` and
   `max-height`. `top`, `left`, `width` and `height` are never animated, and
   nothing uses `scale(0)`. A sheet may animate its height so the map and the
-  answer keep their relationship.
-- The active state of a button is a 1–2 px downward push. A button never
-  lifts or bounces, and an icon never wiggles. Hover motion is only for a
-  fine pointer.
+  answer keep their relationship. The M3 Expressive switch is the one
+  exception: its thumb stretches on `width` and `left` so the press reads
+  as a key being pulled, and the reduced-motion block removes the stretch.
+- The active state of a legacy button is a 1–2 px downward push. A legacy
+  button never lifts or bounces, and an icon never wiggles. Hover motion is
+  only for a fine pointer. The M3 Expressive button instead holds its place
+  in the layout and spring-scales the shape itself to 97.5 %, as described
+  above.
 - The departure tabs slide one 2 px ink underline with `transform`, 150 ms,
   `cubic-bezier(0.77, 0, 0.175, 1)`. The night rule is silent: a departure
   between 22:00 and 05:00 WIB prefers fewer dark walks, taken from the chosen

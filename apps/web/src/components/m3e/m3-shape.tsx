@@ -183,6 +183,12 @@ export type M3CircularWavyProgressProps = {
   className?: string;
   label?: string;
   children?: ReactNode;
+  /**
+   * Turn the wavy ring slowly while the progress is shown. The ring is the
+   * only thing that turns: the centred label stays upright, so a value
+   * inside the ring is never read at an angle.
+   */
+  animateWave?: boolean;
 };
 
 /**
@@ -216,6 +222,7 @@ export function M3CircularWavyProgress({
   className,
   label = "Progress",
   children,
+  animateWave = false,
 }: M3CircularWavyProgressProps) {
   const progress = clamp01(value);
   const path = wavyCirclePath(size, strokeWidth);
@@ -232,7 +239,7 @@ export function M3CircularWavyProgress({
       aria-valuenow={Math.round(progress * 100)}
     >
       <svg
-        className="m3-circular-wavy__svg"
+        className={cn("m3-circular-wavy__svg", animateWave && "m3-spin-slow")}
         width={size}
         height={size}
         viewBox={`0 0 ${size} ${size}`}

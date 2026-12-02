@@ -48,6 +48,29 @@ function serviceLabelOf(line: LineSummary): string {
   return SERVICE_CLASS_LABEL[line.serviceClass as ServiceClass] ?? line.serviceClass;
 }
 
+/**
+ * The operator, without the legal company name in front of the brand.
+ *
+ * The snapshot records the publisher as it is written on the company
+ * papers ("PT Kereta Api Indonesia (Persero) / KAI Commuter"). A list
+ * subtitle is one line, so the legal prefix only ever clipped the brand
+ * the rider recognises. The service class still follows it.
+ */
+export function shortOperatorOf(operator: string): string {
+  const text = operator.trim();
+  if (text.length === 0) return text;
+  const lower = text.toLowerCase();
+  if (lower.includes("lrt jabodebek")) return "LRT Jabodebek";
+  if (lower.includes("transportasi jakarta")) return "Transjakarta";
+  if (lower.includes("kai commuter") || lower.includes("kereta api indonesia")) {
+    return "KAI Commuter";
+  }
+  if (lower.includes("mrt jakarta")) return "MRT Jakarta";
+  if (lower.includes("lrt jakarta")) return "LRT Jakarta";
+  // A group of contractors is a list; the first one names the service.
+  return text.split(",")[0]?.trim() || text;
+}
+
 function statusOf(
   byLine: Record<string, { status: LineStatus; notices: DisruptionSummary[] }>,
   lineId: string,
@@ -295,10 +318,10 @@ export function LineStatusView({
                           title={`${line.code} ${line.name}`}
                           subtitle={
                             state.notices[0]?.title ??
-                            `${line.operator} · ${serviceLabelOf(line)}`
+                            `${shortOperatorOf(line.operator)} · ${serviceLabelOf(line)}`
                           }
                           trailing={
-                            <span className="flex items-center gap-2">
+                            <span className="flex items-center gap-2 pl-1">
                               <StatusPill status={state.status} />
                               <ChevronRight aria-hidden className="size-4" />
                             </span>
@@ -358,10 +381,10 @@ export function LineStatusView({
                             title={`${line.code} ${line.name}`}
                             subtitle={
                               state.notices[0]?.title ??
-                              `${line.operator} · ${serviceLabelOf(line)}`
+                              `${shortOperatorOf(line.operator)} · ${serviceLabelOf(line)}`
                             }
                             trailing={
-                              <span className="flex items-center gap-2">
+                              <span className="flex items-center gap-2 pl-1">
                                 <StatusPill status={state.status} />
                                 <ChevronRight aria-hidden className="size-4" />
                               </span>

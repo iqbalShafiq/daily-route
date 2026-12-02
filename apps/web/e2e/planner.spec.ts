@@ -244,7 +244,7 @@ test.describe("route planner", () => {
 
     const card = page.getByRole("dialog");
     await expect(card).toBeVisible();
-    await expect(card).toContainText(/Stop|Station/);
+    await expect(card).toContainText(/Halte|Stasiun/);
   });
 
   test("opens the assistant over the map and closes it again", async ({ page }) => {

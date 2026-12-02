@@ -2799,9 +2799,17 @@
     letter-spacing: 0.5px;
   }
 
+  /*
+   * Emphasized type is a static axis setting, never a hover effect: `wdth`,
+   * `wght` and `opsz` change the drawing of a glyph, and the optical size is
+   * pinned to 48 so a display number reads as one strong block instead of a
+   * thin stroke at the large end of the axis. Nothing here animates, so
+   * emphasizing a heading cannot shift the layout under it.
+   */
   .m3-em {
     font-weight: 760;
     font-variation-settings:
+      "wght" 760,
       "wdth" 112,
       "opsz" 48;
     letter-spacing: -0.2px;
@@ -2812,9 +2820,21 @@
   .m3-em.m3-ds {
     font-weight: 820;
     font-variation-settings:
+      "wght" 820,
       "wdth" 118,
-      "opsz" 96;
+      "opsz" 48;
     letter-spacing: -1px;
+  }
+
+  .m3-em.m3-hl,
+  .m3-em.m3-hm,
+  .m3-em.m3-hs {
+    font-weight: 796;
+    font-variation-settings:
+      "wght" 796,
+      "wdth" 112,
+      "opsz" 48;
+    letter-spacing: -0.5px;
   }
 
   .m3-em.m3-tm,
@@ -2824,7 +2844,10 @@
   .m3-em.m3-bl,
   .m3-em.m3-bm {
     font-weight: 700;
-    font-variation-settings: "wdth" 104;
+    font-variation-settings:
+      "wght" 700,
+      "wdth" 104,
+      "opsz" 24;
     letter-spacing: 0;
   }
 
@@ -2916,6 +2939,8 @@
    the expressive feedback in the kit.
 --------------------------------------------------------------------------- */
   .m3-btn {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2928,12 +2953,54 @@
     line-height: 20px;
     font-weight: 560;
     letter-spacing: 0.1px;
+    font-variation-settings: "GRAD" 0;
     text-decoration: none;
     transition:
       border-radius var(--sp-fast-ms) var(--sp-fast),
+      transform var(--sp-fast-ms) var(--sp-fast),
+      font-variation-settings var(--fx-fast-ms) var(--fx-fast),
       background-color var(--fx-def-ms) var(--fx-def),
       color var(--fx-def-ms) var(--fx-def),
       box-shadow var(--fx-def-ms) var(--fx-def);
+  }
+
+  /*
+   * The M3E state layer. It is a tint of the button's own ink, painted under
+   * the label, so the same rule works on a filled, tonal or text button and
+   * on every seed palette. `isolation` keeps the negative layer inside the
+   * button instead of behind the surface the button stands on.
+   */
+  .m3-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fx-fast-ms) var(--fx-fast);
+  }
+
+  .m3-btn:hover:not(:disabled)::after {
+    opacity: 0.08;
+  }
+
+  .m3-btn:active:not(:disabled)::after {
+    opacity: 0.12;
+  }
+
+  /*
+   * `GRAD` thickens the stem without moving a single advance width, so the
+   * label feels pressed while the button keeps its measured size.
+   */
+  .m3-btn:hover:not(:disabled) {
+    font-variation-settings: "GRAD" 65;
+  }
+
+  .m3-btn:active:not(:disabled) {
+    font-variation-settings: "GRAD" 90;
+    transform: scale(0.975);
   }
 
   .m3-btn:focus-visible {
@@ -3092,6 +3159,8 @@
   /* Icon buttons: narrow / default / wide. The selected state is a filled
    rounded square, not just a different colour. */
   .m3-icon-btn {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3105,9 +3174,30 @@
     flex: none;
     transition:
       border-radius var(--sp-fast-ms) var(--sp-fast),
+      transform var(--sp-fast-ms) var(--sp-fast),
       background-color var(--fx-def-ms) var(--fx-def),
       color var(--fx-def-ms) var(--fx-def),
       width var(--sp-fast-ms) var(--sp-fast);
+  }
+
+  .m3-icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fx-fast-ms) var(--fx-fast);
+  }
+
+  .m3-icon-btn:hover:not(:disabled)::after {
+    opacity: 0.08;
+  }
+
+  .m3-icon-btn:active:not(:disabled)::after {
+    opacity: 0.12;
   }
 
   .m3-icon-btn:focus-visible {
@@ -3162,10 +3252,12 @@
 
   .m3-icon-btn:active:not(:disabled) {
     border-radius: 8px;
+    transform: scale(0.92);
   }
 
   .m3-icon-btn--m:active:not(:disabled) {
     border-radius: 12px;
+    transform: scale(0.92);
   }
 
   .m3-icon-btn--standard {
@@ -3206,7 +3298,34 @@
     gap: 8px;
   }
 
+  /*
+   * The official standard-group squeeze: the pressed button widens, and the
+   * two neighbours give way a little. The group reads as one rubber keypad
+   * instead of three unrelated buttons.
+   */
+  .m3-btn-group--standard .m3-btn {
+    transition:
+      transform var(--sp-fast-ms) var(--sp-fast),
+      border-radius var(--sp-fast-ms) var(--sp-fast),
+      font-variation-settings var(--fx-fast-ms) var(--fx-fast),
+      background-color var(--fx-def-ms) var(--fx-def),
+      color var(--fx-def-ms) var(--fx-def),
+      box-shadow var(--fx-def-ms) var(--fx-def);
+  }
+
   .m3-btn-group--standard .m3-btn:active:not(:disabled) {
+    transform: scaleX(1.06);
+  }
+
+  .m3-btn-group--standard .m3-btn:has(+ .m3-btn:active:not(:disabled)) {
+    transform: scaleX(0.96);
+  }
+
+  .m3-btn-group--standard .m3-btn:active:not(:disabled) + .m3-btn {
+    transform: scaleX(0.96);
+  }
+
+  .m3-btn-group--standard .m3-btn:has(+ .m3-btn:active:not(:disabled)):active:not(:disabled) {
     transform: scaleX(1.06);
   }
 
@@ -3235,12 +3354,16 @@
     line-height: 20px;
     font-weight: 560;
     letter-spacing: 0.1px;
+    font-variation-settings:
+      "GRAD" 0,
+      "wdth" 100;
     cursor: pointer;
     transition:
       border-radius var(--sp-fast-ms) var(--sp-fast),
+      flex-grow var(--sp-def-ms) var(--sp-def),
+      font-variation-settings var(--fx-fast-ms) var(--fx-fast),
       background-color var(--fx-def-ms) var(--fx-def),
-      color var(--fx-def-ms) var(--fx-def),
-      flex-grow var(--sp-def-ms) var(--sp-def);
+      color var(--fx-def-ms) var(--fx-def);
   }
 
   .m3-connected__option:focus-visible {
@@ -3271,6 +3394,14 @@
     color: var(--onp);
     border-radius: 20px;
     flex-grow: 1.7;
+    /*
+     * The selected option carries a small grade lift as well as the tone.
+     * `GRAD` thickens the label optically and never changes its width, so
+     * the selected segment cannot push its neighbours out of the group.
+     */
+    font-variation-settings:
+      "GRAD" 55,
+      "wdth" 102;
   }
 
   .m3-connected--tonal .m3-connected__option.is-selected {
@@ -3552,6 +3683,8 @@
 
   /* Chips: the selected chip morphs 8px -> 16px. */
   .m3-chip {
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -3567,13 +3700,44 @@
     line-height: 20px;
     font-weight: 560;
     letter-spacing: 0.1px;
+    font-variation-settings:
+      "GRAD" 0,
+      "wdth" 100;
     white-space: nowrap;
     flex: none;
     cursor: pointer;
     transition:
       border-radius var(--sp-fast-ms) var(--sp-fast),
+      transform var(--sp-fast-ms) var(--sp-fast),
+      font-variation-settings var(--fx-fast-ms) var(--fx-fast),
       background-color var(--fx-def-ms) var(--fx-def),
       color var(--fx-def-ms) var(--fx-def);
+  }
+
+  /* The state layer, as on the button: a tint of the chip's own ink. */
+  .m3-chip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--fx-fast-ms) var(--fx-fast);
+  }
+
+  .m3-chip:hover:not(:disabled)::after {
+    opacity: 0.08;
+  }
+
+  .m3-chip:active:not(:disabled)::after {
+    opacity: 0.12;
+  }
+
+  .m3-chip:active:not(:disabled) {
+    transform: scale(0.96);
+    border-radius: 6px;
   }
 
   .m3-chip:focus-visible {
@@ -3598,6 +3762,10 @@
     color: var(--onsc);
     box-shadow: none;
     border-radius: 16px;
+    font-variation-settings:
+      "GRAD" 55,
+      "wdth" 102;
+    animation: m3ChipPop var(--sp-fast-ms) var(--sp-fast);
   }
 
   .m3-chip--elevated {
@@ -3681,6 +3849,22 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color var(--fx-def-ms) var(--fx-def),
+      border-radius var(--sp-fast-ms) var(--sp-fast);
+  }
+
+  /*
+   * A row that can be pressed tints under the pointer, and the shaped lead
+   * turns a few degrees. The lead is decoration, so the rotation is small
+   * and the row's text never moves.
+   */
+  .m3-list__row:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--on) 6%, transparent);
+  }
+
+  .m3-list__row:active:not(:disabled) {
+    border-radius: 16px;
   }
 
   .m3-list__row:focus-visible {
@@ -3703,6 +3887,12 @@
     flex: none;
     background: var(--sc);
     color: var(--onsc);
+    transition: transform var(--sp-fast-ms) var(--sp-fast);
+  }
+
+  .m3-list__row:hover .m3-list__lead,
+  .m3-list__row:focus-visible .m3-list__lead {
+    transform: scale(1.06) rotate(8deg);
   }
 
   .m3-list__lead svg {
@@ -3786,10 +3976,13 @@
     position: absolute;
     top: 8px;
     left: 8px;
+    display: grid;
+    place-items: center;
     width: 16px;
     height: 16px;
     border-radius: 8px;
     background: var(--out);
+    color: var(--p);
     transition:
       top var(--sp-fast-ms) var(--sp-fast),
       left var(--sp-fast-ms) var(--sp-fast),
@@ -3797,6 +3990,41 @@
       height var(--sp-fast-ms) var(--sp-fast),
       border-radius var(--sp-fast-ms) var(--sp-fast),
       background-color var(--fx-def-ms) var(--fx-def);
+  }
+
+  /*
+   * The check is always in the thumb, scaled to nothing while the switch is
+   * off. Keeping it mounted is what lets the mark grow with the spring when
+   * the switch turns on, instead of appearing in one frame.
+   */
+  .m3-switch__thumb svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity var(--fx-fast-ms) var(--fx-fast),
+      transform var(--sp-fast-ms) var(--sp-fast);
+  }
+
+  .m3-switch.is-checked .m3-switch__thumb svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /*
+   * The M3E stretch: a pressed thumb widens like a finger pulling the key,
+   * then springs back to its resting circle. The checked thumb is anchored
+   * to the right edge of the track (`left: 20px` + `28px` = 48px), so the
+   * stretch never pushes it outside the 52px rail.
+   */
+  .m3-switch:active:not(:disabled) .m3-switch__thumb {
+    width: 28px;
+  }
+
+  .m3-switch.is-checked:active:not(:disabled) .m3-switch__thumb {
+    left: 20px;
+    width: 28px;
   }
 
   .m3-switch.is-checked {
@@ -3952,7 +4180,11 @@
     line-height: 16px;
     font-weight: 560;
     letter-spacing: 0.4px;
+    font-variation-settings:
+      "GRAD" 0,
+      "wdth" 100;
     cursor: pointer;
+    transition: font-variation-settings var(--fx-fast-ms) var(--fx-fast);
   }
 
   .m3-nav__item:focus-visible {
@@ -3982,11 +4214,25 @@
   .m3-nav__item.is-active {
     color: var(--on);
     font-weight: 720;
+    font-variation-settings:
+      "GRAD" 55,
+      "wdth" 102;
   }
 
   .m3-nav__item.is-active .m3-nav__pill {
     background: var(--sc);
     color: var(--onsc);
+    transform-origin: center;
+    animation: m3NavPillIn var(--sp-fast-ms) var(--sp-fast) both;
+  }
+
+  /* The icon answers the pill a beat late, so the bar feels elastic. */
+  .m3-nav__item.is-active .m3-nav__pill svg {
+    animation: m3NavIconPop var(--sp-fast-ms) var(--sp-fast) both;
+  }
+
+  .m3-nav__item:not(.is-active):hover .m3-nav__pill {
+    background: color-mix(in srgb, var(--on) 8%, transparent);
   }
 
   .m3-nav__badge {
@@ -4484,6 +4730,31 @@
     }
   }
 
+  /*
+   * M3E text field. The container owns the spring: the corner relaxes from
+   * 16px to 20px as the field takes focus, and the fill rises one surface
+   * step so the active field separates from the page without a hard ring.
+   */
+  .m3-text-field {
+    transition:
+      border-radius var(--sp-fast-ms) var(--sp-fast),
+      background-color var(--fx-def-ms) var(--fx-def),
+      border-color var(--fx-def-ms) var(--fx-def);
+  }
+
+  /* The confirmation dialog, entered on the same spring as the rest. */
+  .m3-dialog-pop {
+    transition:
+      opacity var(--sp-def-ms) var(--sp-def),
+      translate var(--sp-def-ms) var(--sp-def),
+      scale var(--sp-def-ms) var(--sp-def);
+  }
+
+  /* The analog clock hand follows the pointer on the fast spring. */
+  .m3-clock-hand {
+    transition: transform var(--sp-fast-ms) var(--sp-fast);
+  }
+
   .m3-place-field {
     position: relative;
     display: flex;
@@ -4598,7 +4869,20 @@
     grid-template-columns: 44px 28px minmax(0, 1fr);
     gap: 12px;
     padding: 12px 0;
+    border-radius: var(--r-lgi);
     cursor: pointer;
+    transition:
+      background-color var(--fx-def-ms) var(--fx-def),
+      box-shadow var(--fx-def-ms) var(--fx-def),
+      transform var(--sp-fast-ms) var(--sp-fast);
+  }
+
+  .m3-leg-row:hover:not(.m3-leg-row--active) {
+    background: color-mix(in oklab, var(--sl1) 70%, transparent);
+  }
+
+  .m3-leg-row:active {
+    transform: scale(0.995);
   }
 
   .m3-leg-row--active {
@@ -4714,6 +4998,11 @@
     stroke: color-mix(in oklab, var(--onp) 30%, transparent);
   }
 
+  /* The hero is a primary field, so its wake ring is drawn in the text ink. */
+  .m3-live-hero .m3-wake-pulse::after {
+    border-color: var(--onp);
+  }
+
   .m3-confetti {
     position: absolute;
     z-index: 1;
@@ -4721,6 +5010,160 @@
 
   .m3-spin-slow {
     animation: m3Spin 28s linear infinite;
+  }
+
+  /* ---------------------------------------------------------------------------
+   M3E stage choreography.
+
+   These are opt-in classes: a surface adds one when it has something to say
+   (a stage arrived, a count changed, a check was accepted, the theme turned,
+   the next stop is the rider's). None of them carries meaning on its own,
+   and every one is switched off by the reduced-motion block below.
+--------------------------------------------------------------------------- */
+  .m3-stage-enter {
+    animation: m3StageEnter var(--sp-def-ms) var(--sp-def) both;
+  }
+
+  .m3-count-pop {
+    animation: m3CountPop var(--sp-def-ms) var(--sp-def) both;
+    transform-origin: center;
+  }
+
+  /*
+   * Draw a check along its own stroke. The length is a custom property so a
+   * 14px mark and a 24px mark both finish the draw instead of one of them
+   * waiting for a dash that is longer than its path.
+   */
+  .m3-check-draw {
+    --m3-check-length: 20;
+    stroke-dasharray: var(--m3-check-length);
+    stroke-dashoffset: var(--m3-check-length);
+    animation: m3CheckDraw var(--sp-def-ms) var(--sp-fast) forwards;
+  }
+
+  /* A ring that breathes once per cycle, for the stop before the alighting one. */
+  .m3-wake-pulse {
+    position: relative;
+  }
+
+  .m3-wake-pulse::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 2px solid var(--p);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: m3WakePulse 1.8s var(--fx-def) infinite;
+  }
+
+  .m3-theme-spin {
+    animation: m3ThemeSpin var(--sp-def-ms) var(--sp-def) both;
+    transform-origin: center;
+  }
+
+  .m3-status-dot-breathe {
+    animation: m3StatusDotBreathe 3.2s ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+
+@keyframes m3NavPillIn {
+  from {
+    transform: scaleX(0.55);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes m3NavIconPop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes m3ChipPop {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes m3StageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes m3CountPop {
+  0% {
+    transform: scale(0.78);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes m3CheckDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes m3WakePulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes m3ThemeSpin {
+  from {
+    opacity: 0.4;
+    transform: rotate(-90deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes m3StatusDotBreathe {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -4958,8 +5401,8 @@
 
   .m3-inbox-button__badge {
     position: absolute;
-    top: -3px;
-    right: -3px;
+    top: -2px;
+    right: -2px;
     display: grid;
     place-items: center;
     min-width: 18px;
@@ -4974,6 +5417,7 @@
     font-weight: 560;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
+    box-shadow: 0 0 0 2px var(--sl1);
   }
 
   /* A stop diagram: one rail, a dot per stop, an interchange tag. */
@@ -6004,8 +6448,63 @@
   .m3-bob,
   .m3-ripple,
   .m3-pulse-ring,
-  .m3-spin-slow {
+  .m3-spin-slow,
+  .m3-stage-enter,
+  .m3-count-pop,
+  .m3-theme-spin,
+  .m3-status-dot-breathe,
+  .m3-chip.is-selected,
+  .m3-nav__item.is-active .m3-nav__pill,
+  .m3-nav__item.is-active .m3-nav__pill svg {
     animation: none !important;
+  }
+
+  /*
+   * A check that is drawn by a dash has to be put back to its finished
+   * state, not merely stopped: without the animation its offset is the full
+   * path length and the mark would be invisible.
+   */
+  .m3-check-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .m3-wake-pulse::after {
+    animation: none !important;
+    opacity: 0.55 !important;
+    transform: none !important;
+  }
+
+  /*
+   * No new spatial transform survives the preference: the press, the lead
+   * turn and the nav pill land in their resting geometry immediately.
+   */
+  .m3-btn,
+  .m3-icon-btn,
+  .m3-chip,
+  .m3-list__lead,
+  .m3-leg-row,
+  .m3-bento__tile,
+  .m3-bento__tile > .m3-shape,
+  .m3-nav__pill {
+    transform: none !important;
+  }
+
+  .m3-btn:hover,
+  .m3-btn:active,
+  .m3-btn-group--standard .m3-btn:active:not(:disabled),
+  .m3-btn-group--standard .m3-btn:active:not(:disabled) + .m3-btn,
+  .m3-btn-group--standard .m3-btn:has(+ .m3-btn:active:not(:disabled)) {
+    transform: none !important;
+  }
+
+  .m3-switch:active:not(:disabled) .m3-switch__thumb {
+    width: 16px;
+  }
+
+  .m3-switch.is-checked:active:not(:disabled) .m3-switch__thumb {
+    left: 24px;
+    width: 24px;
   }
 
   .chad {
@@ -6140,8 +6639,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    transform 160ms var(--ease-out),
-    background-color 160ms var(--ease-out);
+    transform var(--sp-fast-ms) var(--sp-fast),
+    background-color var(--fx-def-ms) var(--fx-def),
+    box-shadow var(--fx-def-ms) var(--fx-def);
 }
 
 .m3-bento__tile:nth-child(1) {
@@ -6160,12 +6660,30 @@
   border-radius: 8px 8px 28px 8px;
 }
 
-.m3-bento__tile:active {
-  transform: scale(0.98);
-}
-
 .m3-bento__tile:hover {
   background: var(--sl2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--on) 12%, transparent);
+}
+
+.m3-bento__tile:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+.m3-bento > *:focus-visible {
+  outline: 2px solid var(--p);
+  outline-offset: 2px;
+}
+
+/* The leading shape turns a little when its tile is pointed at. */
+.m3-bento__tile > .m3-shape {
+  transition: transform var(--sp-fast-ms) var(--sp-fast);
+}
+
+.m3-bento__tile:hover > .m3-shape,
+.m3-bento__tile:focus-visible > .m3-shape {
+  transform: scale(1.06) rotate(8deg);
 }
 
 .m3-bento__label {

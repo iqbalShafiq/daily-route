@@ -283,7 +283,7 @@ export function OnboardingPage() {
 
   if (step === 0) {
     return (
-      <main className="m3-onboarding m3-onboarding--splash">
+      <main className="m3-onboarding m3-onboarding--splash m3-stage-enter">
         <div className="m3-onboarding__splash-shapes" aria-hidden>
           <M3Shape shape="cookie12" size={280} className="m3-onboarding__orbit m3-onboarding__orbit--a" />
           <M3Shape shape="sunny" size={150} className="m3-onboarding__orbit m3-onboarding__orbit--b" />
@@ -347,7 +347,7 @@ export function OnboardingPage() {
 
         {step <= 3 ? <ProgressDots step={step} /> : null}
 
-        <div className="m3-onboarding__body">
+        <div key={step} className="m3-onboarding__body m3-stage-enter">
           {step === 1 ? (
             <section className="m3-onboarding__page" aria-label="Semua moda">
               <M3Shape
@@ -364,8 +364,14 @@ export function OnboardingPage() {
                 halte.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
-                {PREFERRED_MODES.map((mode) => (
-                  <M3ModeBadge key={mode.id} mode={mode.id} size="md" />
+                {PREFERRED_MODES.map((mode, index) => (
+                  <span
+                    key={mode.id}
+                    className="m3-rise"
+                    style={{ animationDelay: `${120 + index * 55}ms` }}
+                  >
+                    <M3ModeBadge mode={mode.id} size="md" />
+                  </span>
                 ))}
               </div>
             </section>

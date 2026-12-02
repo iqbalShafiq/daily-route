@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 
 import { api, type MatchedRange, type PlaceSuggestion } from "../../lib/api.js";
 import { cn } from "../../lib/cn.js";
+import { M3LoadingIndicator } from "../../components/m3e/index.js";
 import { Input } from "../../components/ui/input.js";
-import { Spinner } from "../../components/ui/feedback.js";
 
 import type { ChosenPlace } from "./place-memory.js";
 
@@ -300,9 +300,9 @@ export function PlaceInput({
           title={saved ? "Remove from saved" : "Save place"}
           aria-pressed={saved}
           onClick={onToggleSaved}
-          className="flex size-6 cursor-pointer items-center justify-center rounded-[4px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+          className="flex size-8 cursor-pointer items-center justify-center rounded-full text-m3-on-surface-variant transition-colors hover:bg-m3-surface-mid hover:text-m3-on-surface"
         >
-          <Star aria-hidden className={cn("size-3.5", saved && "fill-current text-ink")} />
+          <Star aria-hidden className={cn("size-3.5", saved && "fill-current text-m3-on-surface")} />
         </button>
       ) : null;
 
@@ -315,7 +315,7 @@ export function PlaceInput({
               onValueChange("");
               setOpen(false);
             }}
-            className="flex size-6 cursor-pointer items-center justify-center rounded-[4px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-m3-on-surface-variant transition-colors hover:bg-m3-surface-mid hover:text-m3-on-surface"
           >
             <X aria-hidden className="size-3.5" />
           </button>
@@ -338,7 +338,7 @@ export function PlaceInput({
         );
       }
       if (tools) return tools;
-      if (loading) return <Spinner />;
+      if (loading) return <M3LoadingIndicator size="sm" label="Mencari tempat" />;
       return null;
     },
     [value, onValueChange, loading, trailingAction, canSave, saved, onToggleSaved],
@@ -371,7 +371,7 @@ export function PlaceInput({
 
       {loading && rows.length === 0 ? (
         <li className="m3-list__item flex items-center justify-center px-3 py-5">
-          <Spinner label="Searching places…" />
+          <M3LoadingIndicator size="sm" label="Mencari tempat" />
         </li>
       ) : null}
 
@@ -379,7 +379,7 @@ export function PlaceInput({
         <li className="m3-list__item flex items-center gap-2 px-3 py-4">
           <AlertCircle aria-hidden className="size-4 shrink-0 text-m3-error" />
           <span className="m3-bs text-m3-on-surface-variant">
-            Place suggestions could not be loaded. Check the connection and try again.
+            Saran tempat belum bisa dimuat. Periksa koneksi lalu coba lagi.
           </span>
         </li>
       ) : null}
@@ -387,7 +387,7 @@ export function PlaceInput({
       {showEmpty ? (
         <li className="m3-list__item px-3 py-5">
           <span className="m3-bs text-m3-on-surface-variant">
-            No places match “{query}”.
+            Tidak ada tempat yang cocok dengan “{query}”.
           </span>
         </li>
       ) : null}
@@ -492,8 +492,8 @@ export function PlaceInput({
 
       {/* The number of results, for a reader that does not see the list. */}
       <span className="sr-only" role="status" aria-live="polite">
-        {showList && rows.length > 0 ? `${rows.length} suggestions available` : ""}
-        {showEmpty ? `No places match “${query}”` : ""}
+        {showList && rows.length > 0 ? `${rows.length} saran tersedia` : ""}
+        {showEmpty ? `Tidak ada tempat yang cocok dengan “${query}”` : ""}
       </span>
     </div>
   );

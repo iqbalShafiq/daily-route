@@ -128,8 +128,9 @@ export function RouteDetailView({
       aria-label="Detail rute"
       className={cn(
         "fixed inset-0 z-50 flex flex-col overflow-y-auto bg-m3-surface",
-        "pt-[env(safe-area-inset-top)] pb-[calc(112px+env(safe-area-inset-bottom))]",
-        "lg:inset-y-0 m3-stage-panel lg:right-auto lg:w-[420px] lg:border-r lg:border-m3-outline-variant",
+        "m3-stage-enter m3-stage-panel",
+        "pt-[env(safe-area-inset-top)] pb-[calc(136px+env(safe-area-inset-bottom))]",
+        "lg:inset-y-0 lg:right-auto lg:w-[420px] lg:border-r lg:border-m3-outline-variant",
       )}
     >
       <header className="flex shrink-0 items-center gap-2 px-3 py-3">
@@ -258,7 +259,9 @@ export function RouteDetailView({
                     </span>
                   </div>
                   {item.detail ? (
-                    <p className="m3-bs text-m3-on-surface-variant">{item.detail}</p>
+                    <p className="m3-bs text-m3-on-surface-variant">
+                      {localizeFareText(item.detail)}
+                    </p>
                   ) : null}
                 </li>
               ))}
@@ -268,7 +271,7 @@ export function RouteDetailView({
                   className="flex items-baseline justify-between gap-3"
                 >
                   <span className="m3-bs min-w-0 flex-1 text-m3-on-surface-variant">
-                    {alternative.label}
+                    {localizeFareText(alternative.label)}
                   </span>
                   <span className="m3-ts m3-num shrink-0">
                     {formatRupiah(alternative.amountIdr)}
@@ -295,7 +298,7 @@ export function RouteDetailView({
       <div
         className={cn(
           "fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3",
-          "px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3",
+          "px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-8",
           "bg-gradient-to-t from-m3-surface via-m3-surface/95 to-transparent",
           "m3-stage-panel lg:right-auto lg:w-[420px]",
         )}
@@ -329,6 +332,49 @@ export function RouteDetailView({
   );
 }
 
+/**
+ * The fare engine writes its measures in English.
+ *
+ * The numbers, the operator labels and the published notes are already in
+ * the rider's language; only the engine's own measure clauses are English.
+ * This maps those clauses for display and leaves every other string alone,
+ * so a real fare is never rewritten, only translated.
+ */
+function localizeFareClause(clause: string): string {
+  const trailing = clause.endsWith(".") ? "." : "";
+  const core = trailing ? clause.slice(0, -1) : clause;
+
+  const stops = /^(\d+)\s+stops? on this ride$/i.exec(core);
+  if (stops) return `${stops[1]} stasiun di perjalanan ini${trailing}`;
+
+  const early = /^early morning \((.+)\)$/i.exec(core);
+  if (early) return `Tarif pagi (${early[1]})${trailing}`;
+
+  const without = /^without (.+)$/i.exec(core);
+  if (without) return `Tanpa ${without[1]}${trailing}`;
+
+  const known: Record<string, string> = {
+    "includes a change inside the same station":
+      "Termasuk transit di dalam stasiun yang sama",
+    "includes a change inside the same stop":
+      "Termasuk transit di dalam halte yang sama",
+    "each boarding is charged on its own":
+      "Setiap naik kendaraan ditagih sendiri",
+    "an integrated ticket does not cover this combination":
+      "Tiket terpadu tidak mencakup kombinasi ini",
+  };
+  const mapped = known[core.toLowerCase()];
+  return mapped ? `${mapped}${trailing}` : clause;
+}
+
+function localizeFareText(text: string): string {
+  return text
+    .split(". ")
+    .map((clause) => localizeFareClause(clause.trim()))
+    .filter((clause) => clause.length > 0)
+    .join(". ");
+}
+
 /** The card price, when a JakLingko card changes it. */
 function FareCapNote({ fare }: { fare: FareQuote }) {
   const alternative = fare.alternatives.find(
@@ -341,7 +387,7 @@ function FareCapNote({ fare }: { fare: FareQuote }) {
       {fare.totalIdr !== null
         ? ` · hemat ${formatRupiah(fare.totalIdr - alternative.amountIdr)}`
         : ""}
-      . {alternative.note}
+      . {localizeFareText(alternative.note)}
     </p>
   );
 }

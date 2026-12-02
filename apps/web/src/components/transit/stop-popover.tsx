@@ -70,7 +70,7 @@ export function StopPopover({
               <MapPin aria-hidden className="size-4 shrink-0" />
             )}
             <span className="truncate">
-              {place.stationType === "stasiun" ? "Station" : "Stop"}
+              {place.stationType === "stasiun" ? "Stasiun" : "Halte"}
               {place.area ? ` · ${place.area}` : ""}
             </span>
           </p>
@@ -84,7 +84,7 @@ export function StopPopover({
               {lines.slice(0, 8).map((line) => (
                 <span
                   key={line.id}
-                  className="m3-chip m3-chip--suggestion m3-num h-6 min-h-0 px-2 text-[12px]"
+                  className="m3-bs m3-num inline-flex h-6 items-center rounded-full bg-m3-surface-high px-2 font-medium text-m3-on-surface"
                 >
                   {line.code}
                 </span>
@@ -99,12 +99,12 @@ export function StopPopover({
             <div className="mt-2 border-t border-m3-outline-variant pt-2">
               <p className="m3-bs flex items-center gap-2 font-medium text-m3-on-surface-variant">
                 <Clock3 aria-hidden className="size-3.5" />
-                Scheduled departures
+                Jadwal keberangkatan
               </p>
               <ul className="mt-2 grid gap-2">
                 {departures.data.lines.slice(0, 6).map((row) => (
                   <li key={`${row.lineId}-${row.direction}`} className="flex items-baseline gap-2">
-                    <span className="m3-bs m3-num w-10 shrink-0 rounded-[4px] bg-m3-surface-mid px-1 py-px text-center font-semibold text-m3-on-surface-variant">
+                    <span className="m3-bs m3-num w-10 shrink-0 rounded-full bg-m3-surface-high px-1 py-px text-center font-semibold text-m3-on-surface-variant">
                       {row.code}
                     </span>
                     <span className="m3-bs min-w-0 flex-1 truncate text-m3-on-surface-variant">
@@ -112,14 +112,14 @@ export function StopPopover({
                     </span>
                     <span className="m3-bs m3-num shrink-0 text-m3-on-surface-variant">
                       {row.headwayMinMinutes === null
-                        ? "unknown"
+                        ? "tidak diketahui"
                         : `~${Math.round(row.headwayMinMinutes)} min`}
                     </span>
                   </li>
                 ))}
               </ul>
               <p className="m3-bs mt-1 text-m3-on-surface-variant">
-                Schedule-based, not live arrivals.
+                Berdasarkan jadwal, bukan kedatangan live.
               </p>
             </div>
           ) : null}
@@ -128,15 +128,15 @@ export function StopPopover({
             <p className="m3-bs flex items-start gap-2 leading-[1.45] text-m3-on-surface-variant">
               <Users aria-hidden className="mt-0.5 size-4 shrink-0" />
               <span className="min-w-0">
-                Connects with {interchange.map((other) => other.name).join(", ")}
+                Terhubung dengan {interchange.map((other) => other.name).join(", ")}
               </span>
             </p>
           ) : null}
         </>
       ) : detail.isError ? (
-        <p className="m3-bs text-m3-on-surface-variant">Place details could not be loaded.</p>
+        <p className="m3-bs text-m3-on-surface-variant">Detail tempat tidak bisa dimuat.</p>
       ) : (
-        <p className="m3-bs text-m3-on-surface-variant">Loading details…</p>
+        <p className="m3-bs text-m3-on-surface-variant">Memuat detail...</p>
       )}
     </div>,
     document.body,

@@ -1,6 +1,7 @@
 import { CalendarClock, Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
+import { M3Button } from "../../components/m3e/index.js";
 import { cn } from "../../lib/cn.js";
 
 const LABEL_RADIUS = 84;
@@ -197,8 +198,10 @@ export function TimePicker({
         aria-label={`Waktu berangkat ${value}`}
         onClick={() => setOpen((current) => !current)}
         className={cn(
-          "inline-flex h-7 cursor-pointer items-center gap-1 rounded px-2 text-[12px] tabular-nums transition-colors",
-          open ? "bg-accent-soft text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+          "inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2 text-[12px] tabular-nums transition-colors",
+          open
+            ? "bg-m3-secondary-container text-m3-on-secondary-container"
+            : "text-m3-on-surface-variant hover:bg-m3-surface-mid hover:text-m3-on-surface",
         )}
       >
         <CalendarClock aria-hidden className="size-3" />
@@ -214,116 +217,111 @@ export function TimePicker({
           role="dialog"
           aria-label="Pilih waktu berangkat"
           className={cn(
-            "fade-in absolute top-[calc(100%+6px)] z-50 w-[300px] max-w-[calc(100vw-24px)] rounded-[4px] border border-line bg-surface p-4 shadow-pop",
+            "fade-in absolute top-[calc(100%+6px)] z-50 w-[300px] max-w-[calc(100vw-24px)] rounded-m3-xl bg-m3-surface-high p-5 shadow-pop",
             align === "left" ? "left-0" : "left-1/2 -translate-x-1/2",
           )}
         >
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="flex items-center gap-2 text-[12px] font-medium leading-[1.35] text-ink-3">
-                <CalendarClock aria-hidden className="size-3.5" />
-                Berangkat · WIB
-              </p>
-              <div className="mt-1 flex items-baseline gap-1">
-                <button
-                  type="button"
-                  onClick={() => setMode("hour")}
-                  aria-label={`Ubah jam, ${hour12}`}
-                  className={cn(
-                    "cursor-pointer rounded px-0.5 text-[28px] leading-[1.05] font-semibold tabular-nums transition-colors",
-                    mode === "hour" ? "text-ink" : "text-ink-3 hover:text-ink",
-                  )}
-                >
-                  {String(hour12).padStart(2, "0")}
-                </button>
-                <span className="text-[28px] leading-[1.05] font-semibold text-ink-3">:</span>
-                <button
-                  type="button"
-                  onClick={() => setMode("minute")}
-                  aria-label={`Ubah menit, ${String(minute).padStart(2, "0")}`}
-                  className={cn(
-                    "cursor-pointer rounded px-0.5 text-[28px] leading-[1.05] font-semibold tabular-nums transition-colors",
-                    mode === "minute" ? "text-ink" : "text-ink-3 hover:text-ink",
-                  )}
-                >
-                  {String(minute).padStart(2, "0")}
-                </button>
-                <button
-                  type="button"
-                  onClick={togglePeriod}
-                  aria-label={`Ganti ke ${period === "AM" ? "PM" : "AM"}`}
-                  className="ml-1 cursor-pointer rounded px-1 text-[12px] font-semibold text-accent transition-colors hover:bg-accent-soft"
-                >
-                  {period}
-                </button>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[12px] font-medium text-accent transition-colors hover:bg-accent-soft"
-            >
-              <Check aria-hidden className="size-3" />
+            <p className="m3-lm flex items-center gap-2 text-m3-on-surface-variant">
+              <CalendarClock aria-hidden className="size-3.5" />
+              Berangkat · WIB
+            </p>
+            <M3Button size="xs" variant="text" icon={<Check />} onClick={() => setOpen(false)}>
               Selesai
-            </button>
+            </M3Button>
           </div>
 
-          <div className="mt-2 flex items-center justify-between text-[12px] text-ink-3">
+          <div className="mt-2 flex items-baseline gap-1">
+            <button
+              type="button"
+              onClick={() => setMode("hour")}
+              aria-label={`Ubah jam, ${hour12}`}
+              className={cn(
+                "m3-num cursor-pointer rounded-[14px] px-2 text-[28px] leading-[1.2] font-semibold tabular-nums transition-colors",
+                mode === "hour"
+                  ? "bg-m3-primary-container text-m3-on-primary-container"
+                  : "text-m3-on-surface-variant hover:bg-m3-surface-mid hover:text-m3-on-surface",
+              )}
+            >
+              {String(hour12).padStart(2, "0")}
+            </button>
+            <span className="text-[28px] leading-[1.2] font-semibold text-m3-on-surface-variant">
+              :
+            </span>
+            <button
+              type="button"
+              onClick={() => setMode("minute")}
+              aria-label={`Ubah menit, ${String(minute).padStart(2, "0")}`}
+              className={cn(
+                "m3-num cursor-pointer rounded-[14px] px-2 text-[28px] leading-[1.2] font-semibold tabular-nums transition-colors",
+                mode === "minute"
+                  ? "bg-m3-primary-container text-m3-on-primary-container"
+                  : "text-m3-on-surface-variant hover:bg-m3-surface-mid hover:text-m3-on-surface",
+              )}
+            >
+              {String(minute).padStart(2, "0")}
+            </button>
+            <M3Button
+              size="xs"
+              variant="tonal"
+              onClick={togglePeriod}
+              aria-label={`Ganti ke ${period === "AM" ? "PM" : "AM"}`}
+              className="ml-1 self-center"
+            >
+              {period}
+            </M3Button>
+          </div>
+
+          <div className="mt-2 flex items-center justify-between text-[12px] text-m3-on-surface-variant">
             <span>{mode === "hour" ? "Pilih jam" : "Pilih menit"}</span>
             <span className="flex gap-1">
-              <button
-                type="button"
+              <M3Button
+                size="xs"
+                variant={mode === "hour" ? "tonal" : "text"}
                 onClick={() => setMode("hour")}
                 aria-pressed={mode === "hour"}
-                className={cn(
-                  "cursor-pointer rounded px-2 py-1 transition-colors",
-                  mode === "hour" ? "bg-accent-soft font-medium text-accent" : "hover:bg-surface-2",
-                )}
               >
                 Jam
-              </button>
-              <button
-                type="button"
+              </M3Button>
+              <M3Button
+                size="xs"
+                variant={mode === "minute" ? "tonal" : "text"}
                 onClick={() => setMode("minute")}
                 aria-pressed={mode === "minute"}
-                className={cn(
-                  "cursor-pointer rounded px-2 py-1 transition-colors",
-                  mode === "minute" ? "bg-accent-soft font-medium text-accent" : "hover:bg-surface-2",
-                )}
               >
                 Menit
-              </button>
+              </M3Button>
             </span>
           </div>
 
           <div
-            className="relative mx-auto mt-2 size-60 touch-none rounded-full border border-line bg-surface-2/40"
+            className="relative mx-auto mt-2 size-60 touch-none overflow-hidden rounded-full border border-m3-outline-variant bg-m3-surface-low"
             onPointerMove={onFacePointerMove}
             onPointerLeave={onFacePointerLeave}
           >
             <div
-              className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out motion-reduce:transition-none"
+              className="m3-clock-hand pointer-events-none absolute inset-0"
               style={{ transform: `rotate(${shownHourAngle}deg)` }}
             >
               <span
                 className={cn(
                   "absolute bottom-1/2 left-1/2 h-[56px] w-[2px] -translate-x-1/2 rounded-full",
-                  mode === "hour" ? "bg-ink" : "bg-ink-3",
+                  mode === "hour" ? "bg-m3-primary" : "bg-m3-primary/40",
                 )}
               />
             </div>
             <div
-              className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out motion-reduce:transition-none"
+              className="m3-clock-hand pointer-events-none absolute inset-0"
               style={{ transform: `rotate(${shownMinuteAngle}deg)` }}
             >
               <span
                 className={cn(
                   "absolute bottom-1/2 left-1/2 h-[82px] w-px -translate-x-1/2 rounded-full",
-                  mode === "minute" ? "bg-ink" : "bg-ink-2",
+                  mode === "minute" ? "bg-m3-primary" : "bg-m3-primary/60",
                 )}
               />
             </div>
-            <span className="pointer-events-none absolute left-1/2 top-1/2 z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ink" />
+            <span className="pointer-events-none absolute left-1/2 top-1/2 z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-m3-surface bg-m3-primary" />
             {labels.map((label, index) => {
               const angle = angleFor(index, 12);
               const active = mode === "hour" ? label === hour12 : label === minute;
@@ -340,8 +338,10 @@ export function TimePicker({
                   aria-pressed={active}
                   aria-label={mode === "hour" ? `Jam ${label}` : `Menit ${String(label).padStart(2, "0")}`}
                   className={cn(
-                    "absolute z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[12px] font-medium tabular-nums transition-colors",
-                    active ? "bg-ink text-bg" : "text-ink-2 hover:bg-surface",
+                    "absolute z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[12px] font-semibold tabular-nums transition-colors",
+                    active
+                      ? "bg-m3-primary text-m3-on-primary"
+                      : "text-m3-on-surface-variant hover:bg-m3-surface hover:text-m3-on-surface",
                   )}
                   style={placeAt(LABEL_RADIUS, angle)}
                 >
@@ -368,7 +368,7 @@ export function TimePicker({
                   aria-hidden
                   className={cn(
                     "pointer-events-none absolute left-1/2 top-1/2 rounded-full",
-                    major ? "h-2 w-0.5 bg-line-strong" : "h-1 w-px bg-line",
+                    major ? "h-2 w-0.5 bg-m3-outline" : "h-1 w-px bg-m3-outline-variant",
                   )}
                   style={{
                     ...placeAt(TICK_RADIUS, index * 6),
@@ -380,9 +380,11 @@ export function TimePicker({
             })}
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-[12px] text-ink-3">
-            <button
-              type="button"
+          <div className="mt-3 flex items-center justify-between gap-4 text-[12px] text-m3-on-surface-variant">
+            <M3Button
+              size="xs"
+              variant="text"
+              className="shrink-0"
               onClick={() => {
                 const now = new Intl.DateTimeFormat("en-GB", {
                   timeZone: "Asia/Jakarta",
@@ -394,11 +396,12 @@ export function TimePicker({
                 setTime(nextHour ?? 0, nextMinute ?? 0);
                 setMode("minute");
               }}
-              className="cursor-pointer rounded px-2 py-1 transition-colors hover:bg-surface-2 hover:text-ink"
             >
               Sekarang
-            </button>
-            <span>Arahkan untuk pratinjau. Geser atau ketuk untuk memilih.</span>
+            </M3Button>
+            <span className="m3-bs text-right">
+              Arahkan untuk pratinjau. Geser atau ketuk untuk memilih.
+            </span>
           </div>
         </div>
       ) : null}

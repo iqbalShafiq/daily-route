@@ -57,7 +57,7 @@ export function LegList({
 
   if (legs.length === 0) {
     return (
-      <p className="px-4 py-3 text-[13px] text-ink-3">
+      <p className="px-4 py-3 text-[13px] text-m3-on-surface-variant">
         This journey is too short to make by public transport.
       </p>
     );
@@ -227,7 +227,7 @@ function LegRow({
           </>
         ) : (
           <>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-center gap-3">
               <MarqueeText
                 text={leg.lineName ?? MODE_LABEL[leg.mode as keyof typeof MODE_LABEL] ?? "Journey"}
                 className="m3-ll min-w-0 flex-1 text-m3-on-surface"
@@ -319,7 +319,7 @@ function LegRow({
                   <li
                     key={`${stop.stationId}-${index}`}
                     title={skipNote}
-                    className="flex items-center gap-2 rounded-[4px] py-1 transition-colors hover:bg-m3-surface-mid"
+                    className="flex items-center gap-2 rounded-m3-sm py-1 transition-colors hover:bg-m3-surface-mid"
                     onMouseEnter={(event) => {
                       onStopHover?.(stop.stationId);
                       onStopEnter?.(
@@ -447,10 +447,10 @@ function LinePatternChip({ leg, color }: { leg: ItineraryLeg; color: string }) {
       variant="panel"
       label={
         <div>
-          <p className="text-[12px] font-semibold leading-[1.35] text-ink-3">
+          <p className="text-[12px] font-semibold leading-[1.35] text-m3-on-surface-variant">
             Pola koridor
           </p>
-          <p className="mt-1 text-[12px] leading-[1.45] text-ink-2">
+          <p className="mt-1 text-[12px] leading-[1.45] text-m3-on-surface-variant">
             {leg.lineName ?? code} · {selected?.headsign ?? "Pilih pola"}
           </p>
           <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto pr-1">
@@ -460,26 +460,35 @@ function LinePatternChip({ leg, color }: { leg: ItineraryLeg; color: string }) {
                 <li
                   key={variant.id}
                   className={cn(
-                    "rounded-[4px] border px-2 py-2 transition-colors",
-                    current ? "border-line bg-surface-2" : "border-transparent",
+                    "rounded-m3-sm border px-2 py-2 transition-colors",
+                    current
+                      ? "border-m3-outline-variant bg-m3-surface-mid"
+                      : "border-transparent",
                   )}
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className={cn("text-[12px] font-medium", current ? "text-ink" : "text-ink-2")}>
+                    <span
+                      className={cn(
+                        "text-[12px] font-medium",
+                        current ? "text-m3-on-surface" : "text-m3-on-surface-variant",
+                      )}
+                    >
                       {variant.headsign}
                     </span>
                     {current ? (
-                      <span className="text-[12px] font-medium text-ink">perjalanan ini</span>
+                      <span className="text-[12px] font-medium text-m3-on-surface">
+                        perjalanan ini
+                      </span>
                     ) : null}
                   </div>
-                  <p className="mt-0.5 text-[12px] text-ink-3">
+                  <p className="mt-0.5 text-[12px] text-m3-on-surface-variant">
                     {variant.serviceLabel}
                     {variant.toll ? " · tol" : ""}
                     {variant.situational ? " · situasional" : ""}
                     {variant.activeNow ? "" : " · tidak hari ini"}
                   </p>
                   {variant.skipped.length > 0 ? (
-                    <p className="mt-0.5 text-[12px] text-danger">
+                    <p className="mt-0.5 text-[12px] text-m3-error">
                       Melewati {variant.skipped.slice(0, 4).join(" · ")}
                       {variant.skipped.length > 4 ? ` +${variant.skipped.length - 4}` : ""}
                     </p>
